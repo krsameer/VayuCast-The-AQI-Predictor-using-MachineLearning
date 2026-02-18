@@ -1,0 +1,1015 @@
+================================================================================
+AQI PREDICTOR - TECHNICAL DOCUMENTATION
+================================================================================
+Project: Air Quality Index Prediction & Monitoring System for Indian Cities
+Version: 1.0
+Date: November 4, 2025
+================================================================================
+
+TABLE OF CONTENTS
+--------------------------------------------------------------------------------
+1. Tools & Technologies Used
+2. System Architecture
+3. Machine Learning Models & Algorithms
+4. Data Flow & Workflow
+5. API Endpoints
+6. Database & Storage
+7. Frontend Components
+8. Backend Modules
+9. Key Features & Functionalities
+10. Deployment & Configuration
+
+================================================================================
+1. TOOLS & TECHNOLOGIES USED
+================================================================================
+
+BACKEND TECHNOLOGIES
+--------------------
+1. Python 3.12.3
+   - Primary programming language for backend development
+   - Used for data processing, ML models, and API development
+
+2. FastAPI Framework
+   - Modern, high-performance web framework for building APIs
+   - Asynchronous request handling
+   - Automatic API documentation with Swagger UI
+   - Built-in data validation with Pydantic
+
+3. Uvicorn
+   - ASGI server for running FastAPI application
+   - High-performance async web server
+   - Supports WebSocket connections
+
+MACHINE LEARNING & DATA SCIENCE
+--------------------------------
+4. Transformers (Hugging Face)
+   - Access to pre-trained models from Hugging Face Model Hub
+   - Support for time series forecasting models
+   - Model: Designed to use AutoModelForSeq2SeqLM for sequence predictions
+
+5. PyTorch
+   - Deep learning framework
+   - Backend for transformer models
+   - Tensor computations for ML operations
+
+6. scikit-learn
+   - Machine learning algorithms
+   - Used for preprocessing, feature extraction
+   - Statistical analysis and pattern recognition
+
+7. Pandas
+   - Data manipulation and analysis library
+   - DataFrame operations for time series data
+   - Data aggregation and transformation
+
+8. NumPy
+   - Numerical computing library
+   - Array operations and mathematical functions
+   - Statistical computations for AQI calculations
+
+DATA PROCESSING & ANALYSIS
+---------------------------
+9. Python datetime & timedelta
+   - Time series data handling
+   - Timestamp manipulation
+   - Date range calculations
+
+10. JSON
+    - Data serialization
+    - API response formatting
+    - Configuration management
+
+FRONTEND TECHNOLOGIES
+---------------------
+11. HTML5
+    - Semantic markup structure
+    - Modern web standards
+    - Responsive layouts
+
+12. CSS3
+    - Modern styling with CSS Grid and Flexbox
+    - Custom properties (CSS variables)
+    - Responsive design with media queries
+    - Gradient backgrounds and animations
+
+13. JavaScript (ES6+)
+    - Async/await for API calls
+    - DOM manipulation
+    - Event handling
+    - Dynamic content rendering
+
+14. Chart.js
+    - Interactive data visualization library
+    - Line charts for AQI trends
+    - Bar charts for comparisons
+    - Customizable tooltips and legends
+    - Responsive charts
+
+HTTP & API
+----------
+15. Fetch API
+    - Modern browser API for HTTP requests
+    - Promise-based asynchronous calls
+    - JSON data handling
+
+16. CORS (Cross-Origin Resource Sharing)
+    - Middleware for handling cross-origin requests
+    - Security configuration
+
+DEVELOPMENT TOOLS
+-----------------
+17. Python Virtual Environment (.venv)
+    - Isolated Python environment
+    - Dependency management
+    - Version control
+
+18. pip
+    - Python package installer
+    - Dependency installation and management
+
+19. Git (implied)
+    - Version control system
+    - Code management
+
+================================================================================
+2. SYSTEM ARCHITECTURE
+================================================================================
+
+ARCHITECTURE PATTERN: Model-View-Controller (MVC) with REST API
+----------------------------------------------------------------
+
+┌─────────────────────────────────────────────────────────────────┐
+│                         CLIENT LAYER                            │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │  Web Browser (Chrome, Firefox, Safari, Edge)            │  │
+│  │  - HTML5 User Interface                                 │  │
+│  │  - CSS3 Styling & Responsive Design                     │  │
+│  │  - JavaScript (Fetch API, Chart.js)                     │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              ↕ HTTP/HTTPS
+┌─────────────────────────────────────────────────────────────────┐
+│                      APPLICATION LAYER                          │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │  FastAPI Web Server (Uvicorn ASGI Server)               │  │
+│  │  - RESTful API Endpoints                                │  │
+│  │  - CORS Middleware                                      │  │
+│  │  - Static File Serving                                  │  │
+│  │  - Request/Response Handling                            │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              ↕
+┌─────────────────────────────────────────────────────────────────┐
+│                       BUSINESS LOGIC LAYER                      │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │  AQIPredictor Class (aqi_predictor.py)                  │  │
+│  │  - Data Generation Engine                               │  │
+│  │  - Time Series Forecasting                              │  │
+│  │  - Pattern Recognition                                  │  │
+│  │  - Health Recommendation Engine                         │  │
+│  │  - City Management                                      │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              ↕
+┌─────────────────────────────────────────────────────────────────┐
+│                      ML/ALGORITHM LAYER                         │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │  Machine Learning Components                            │  │
+│  │  - Exponential Smoothing                                │  │
+│  │  - Pattern Extraction (NumPy)                           │  │
+│  │  - Statistical Analysis (Pandas)                        │  │
+│  │  - Time Series Analysis                                 │  │
+│  │  - Confidence Interval Calculation                      │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+                              ↕
+┌─────────────────────────────────────────────────────────────────┐
+│                         DATA LAYER                              │
+│  ┌──────────────────────────────────────────────────────────┐  │
+│  │  In-Memory Data Storage                                 │  │
+│  │  - City Configuration Dictionary                        │  │
+│  │  - Generated Historical Data (Pandas DataFrame)         │  │
+│  │  - Cached Predictions                                   │  │
+│  │  - Real-time Calculations                               │  │
+│  └──────────────────────────────────────────────────────────┘  │
+└─────────────────────────────────────────────────────────────────┘
+
+COMPONENT BREAKDOWN
+-------------------
+1. Static Files (/static/)
+   - index.html: Main UI structure
+   - style.css: Visual styling and responsive design
+   - script.js: Client-side logic and API interactions
+
+2. Backend Python Files
+   - app.py: FastAPI application with REST endpoints
+   - aqi_predictor.py: ML engine and business logic
+   - requirements.txt: Python dependencies
+   - start.sh: Launch script
+
+3. Configuration
+   - Virtual Environment (.venv/): Isolated Python environment
+   - __pycache__/: Compiled Python bytecode
+
+================================================================================
+3. MACHINE LEARNING MODELS & ALGORITHMS
+================================================================================
+
+PRIMARY ALGORITHM: Time Series Forecasting with Pattern Recognition
+--------------------------------------------------------------------
+
+MODEL APPROACH:
+--------------
+Custom implementation combining multiple techniques:
+
+1. EXPONENTIAL SMOOTHING
+   - Weighted moving average with decreasing weights
+   - Recent data points have higher influence
+   - Smooth out noise while maintaining trend
+
+2. PATTERN EXTRACTION
+   Components analyzed:
+   a) Daily Cycles
+      - Hourly patterns (rush hours vs. off-peak)
+      - Morning peaks (7-9 AM)
+      - Evening peaks (6-8 PM)
+      - Night-time reduction
+      Formula: 20 * sin(2π * (hour - 6) / 24)
+
+   b) Weekly Patterns
+      - Weekday vs. Weekend variations
+      - Weekend pollution reduction (-20 AQI)
+      - Work week patterns
+      Formula: 15 * sin(2π * day_index / (24 * 7))
+
+   c) Seasonal Factors
+      - Winter months (Nov-Feb): +30 AQI (stubble burning, fog)
+      - Monsoon (Jun-Aug): -15 AQI (rain washes pollutants)
+      - Other months: 0 baseline
+
+   d) Traffic Patterns
+      - Rush hour boost: +25 AQI
+      - Regular hours: 0 baseline
+
+3. TREND ANALYSIS
+   - Linear regression on recent data (last 24 hours)
+   - Trend dampening over forecast horizon
+   - Formula: trend * hours_ahead * 0.5
+
+4. CONFIDENCE INTERVALS
+   - Statistical uncertainty quantification
+   - Based on historical variance
+   - Formula: prediction ± (1.96 * σ * (1 + hours_ahead/48))
+   - 95% confidence level
+
+5. RANDOM VARIATION
+   - Gaussian noise: N(0, σ=12)
+   - Represents unpredictable factors
+   - Adds realism to predictions
+
+HUGGING FACE INTEGRATION (Placeholder)
+--------------------------------------
+Framework: transformers library
+Potential Models:
+- AutoModelForSeq2SeqLM: Sequence-to-sequence predictions
+- Time series specific models from Hugging Face Hub
+- Currently using custom algorithm, can be replaced with:
+  * Autoformer
+  * Informer
+  * Time Series Transformer
+
+WHY CUSTOM ALGORITHM CURRENTLY:
+-------------------------------
+1. Faster inference (no model loading)
+2. Interpretable results
+3. Low resource requirements
+4. Easy to customize for Indian pollution patterns
+5. No need for training data initially
+6. Deterministic and reproducible
+
+FUTURE ENHANCEMENTS:
+-------------------
+- Real-time data integration from APIs
+- Transfer learning with pre-trained models
+- LSTM/GRU networks for deeper patterns
+- Ensemble methods combining multiple models
+- Weather data integration
+
+================================================================================
+4. DATA FLOW & WORKFLOW
+================================================================================
+
+COMPLETE REQUEST-RESPONSE WORKFLOW
+----------------------------------
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 1: USER INTERACTION                                        │
+└─────────────────────────────────────────────────────────────────┘
+User opens browser → Navigates to http://localhost:8000
+                   ↓
+        FastAPI serves index.html
+                   ↓
+        Browser loads HTML, CSS, JavaScript
+                   ↓
+        JavaScript calls /api/cities
+                   ↓
+        Dropdown populated with 14 Indian cities
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 2: CITY SELECTION                                          │
+└─────────────────────────────────────────────────────────────────┘
+User selects city (e.g., "Delhi")
+                   ↓
+        JavaScript enables action buttons
+                   ↓
+        "View Live AQI" & "Predict Future AQI" active
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 3A: HISTORICAL DATA REQUEST                                │
+└─────────────────────────────────────────────────────────────────┘
+User clicks "View Live AQI"
+                   ↓
+        JavaScript: fetch('/api/historical/Delhi?hours=48')
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ BACKEND PROCESSING (app.py)                                     │
+│ 1. Receive GET request at /api/historical/Delhi                 │
+│ 2. Extract parameters: city="Delhi", hours=48                   │
+│ 3. Call: predictor.generate_sample_historical_data()            │
+└──────────────────────────────────────────────────────────────────┘
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ ML ENGINE PROCESSING (aqi_predictor.py)                         │
+│ 1. Get city config: base_aqi = 180 for Delhi                    │
+│ 2. Generate timestamps: Now - 48 hours to Now                   │
+│ 3. For each timestamp:                                          │
+│    a) Calculate hour_factor (daily cycle)                       │
+│    b) Calculate weekly_factor                                   │
+│    c) Check rush_hour (7-9 AM, 6-8 PM)                         │
+│    d) Apply weekend_factor if Sat/Sun                          │
+│    e) Add seasonal_factor (winter/monsoon)                     │
+│    f) Add random noise: N(0, 12)                               │
+│    g) Combine: AQI = base + all factors                        │
+│    h) Clamp between 10-500                                     │
+│ 4. Create Pandas DataFrame with timestamps & AQI               │
+│ 5. Get current AQI (last value)                                │
+│ 6. Categorize AQI → health category                            │
+│ 7. Generate health suggestions based on category                │
+│ 8. Return dictionary with all data                             │
+└──────────────────────────────────────────────────────────────────┘
+                   ↓
+        FastAPI serializes to JSON
+                   ↓
+        Returns HTTP 200 with JSON payload
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ FRONTEND RENDERING (script.js)                                  │
+│ 1. Parse JSON response                                          │
+│ 2. Update current AQI display                                   │
+│    - Large number with color coding                             │
+│    - Category badge (Good/Moderate/Unhealthy)                   │
+│    - Description text                                           │
+│ 3. Render health suggestions                                    │
+│    - Create suggestion cards                                    │
+│    - Apply warning levels (good/warning/danger)                 │
+│ 4. Create Chart.js visualization                                │
+│    - X-axis: Timestamps                                         │
+│    - Y-axis: AQI values                                         │
+│    - Line chart with gradient fill                              │
+│ 5. Populate hourly breakdown grid                               │
+│    - Color-coded cards for each hour                            │
+│    - Show timestamp, AQI, category                              │
+│ 6. Smooth scroll to results section                             │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 3B: PREDICTION REQUEST                                     │
+└─────────────────────────────────────────────────────────────────┘
+User clicks "Predict Future AQI"
+                   ↓
+        JavaScript: fetch('/api/predict/Delhi')
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ BACKEND PROCESSING (app.py)                                     │
+│ 1. Receive GET request at /api/predict/Delhi                    │
+│ 2. Call: predictor.get_full_prediction(city="Delhi")            │
+└──────────────────────────────────────────────────────────────────┘
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ ML ENGINE PREDICTION (aqi_predictor.py)                         │
+│ PHASE 1: Generate Historical Context                            │
+│   - Create 168 hours (7 days) of historical data               │
+│   - Same algorithm as historical request                        │
+│                                                                  │
+│ PHASE 2: Pattern Extraction                                     │
+│   1. Calculate hourly averages from historical data             │
+│      For each hour (0-23):                                      │
+│        avg[hour] = mean(all values at that hour)               │
+│   2. Calculate recent trend                                     │
+│      trend = (last_24h_end - last_24h_start) / 24              │
+│                                                                  │
+│ PHASE 3: Generate 48-Hour Predictions                          │
+│   For each of next 48 hours:                                    │
+│     1. Get base prediction from hourly average                  │
+│     2. Add trend component (dampened over time)                 │
+│     3. Add random variation: N(0, 3)                           │
+│     4. Calculate confidence interval:                           │
+│        - σ = standard deviation of last 48 hours               │
+│        - Upper = prediction + 1.96*σ*(1 + i/48)                │
+│        - Lower = prediction - 1.96*σ*(1 + i/48)                │
+│     5. Store: timestamp, predicted_aqi, confidence bounds       │
+│                                                                  │
+│ PHASE 4: Add Metadata                                          │
+│   - Categorize each prediction (Good/Moderate/etc.)             │
+│   - Generate health suggestions for current AQI                 │
+│   - Prepare complete response package                           │
+└──────────────────────────────────────────────────────────────────┘
+                   ↓
+        FastAPI serializes predictions to JSON
+                   ↓
+        Returns HTTP 200 with comprehensive data
+                   ↓
+┌──────────────────────────────────────────────────────────────────┐
+│ FRONTEND RENDERING (script.js)                                  │
+│ 1. Parse prediction response                                    │
+│ 2. Update current AQI (same as historical)                      │
+│ 3. Render health suggestions                                    │
+│ 4. Create dual-line chart:                                      │
+│    - Historical (last 24h): Solid blue line                     │
+│    - Predictions (next 48h): Dashed green line                  │
+│    - Confidence bands: Faded red lines                          │
+│ 5. Populate prediction grid with:                               │
+│    - Timestamp (Today 2PM, Tomorrow 3AM, etc.)                  │
+│    - Predicted AQI value                                        │
+│    - Category badge                                             │
+│    - Confidence range display                                   │
+│ 6. Enable 12/24/48 hour toggle buttons                          │
+└──────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────┐
+│ STEP 4: USER INTERACTIONS                                       │
+└─────────────────────────────────────────────────────────────────┘
+User clicks "12 Hours" toggle button
+                   ↓
+        JavaScript filters displayed data to 12 hours
+        Re-renders grid (no new API call needed)
+                   ↓
+User selects different city
+                   ↓
+        Process repeats from Step 2
+                   ↓
+User hovers over chart
+                   ↓
+        Chart.js shows tooltip with exact values
+
+================================================================================
+5. API ENDPOINTS
+================================================================================
+
+BASE URL: http://localhost:8000
+
+1. GET /
+   Description: Serve main HTML page
+   Returns: HTML file (index.html)
+   
+2. GET /api/health
+   Description: Health check endpoint
+   Returns: {"status": "healthy", "timestamp": "ISO8601", "service": "AQI Prediction API"}
+   
+3. GET /api/cities
+   Description: Get list of all available cities
+   Returns: {
+     "cities": ["Delhi", "Bangalore", ...],
+     "count": 14
+   }
+   
+4. GET /api/historical/{city}?hours={hours}
+   Description: Get historical AQI data
+   Parameters:
+     - city (path): City name (e.g., "Delhi")
+     - hours (query): Number of hours (1-168), default=48
+   Returns: {
+     "city": "Delhi",
+     "current_aqi": 238.06,
+     "current_category": {...},
+     "health_suggestions": {...},
+     "historical_data": [{timestamp, aqi, city}, ...],
+     "hours": 48,
+     "generated_at": "ISO8601"
+   }
+   
+5. GET /api/predict/{city}
+   Description: Get 48-hour AQI predictions
+   Parameters:
+     - city (path): City name
+   Returns: {
+     "city": "Delhi",
+     "current_aqi": 238.06,
+     "current_category": {...},
+     "health_suggestions": {...},
+     "historical_data": [...],
+     "predictions": [{
+       timestamp, predicted_aqi, confidence_lower, 
+       confidence_upper, hours_ahead, city, category_info
+     }, ...],
+     "generated_at": "ISO8601"
+   }
+   
+6. GET /api/current?city={city}
+   Description: Get current AQI only
+   Parameters:
+     - city (query): City name, default="Delhi"
+   Returns: {
+     "city": "Delhi",
+     "aqi": 238.06,
+     "category": {...},
+     "health_suggestions": {...},
+     "timestamp": "ISO8601"
+   }
+   
+7. GET /api/forecast/{hours}?city={city}
+   Description: Get predictions for specific hours
+   Parameters:
+     - hours (path): Number of hours (1-48)
+     - city (query): City name, default="Delhi"
+   Returns: {
+     "city": "Delhi",
+     "hours": 24,
+     "forecast": [...],
+     "health_suggestions": {...},
+     "generated_at": "ISO8601"
+   }
+
+ERROR RESPONSES:
+---------------
+400 Bad Request: Invalid parameters
+500 Internal Server Error: Processing failure
+All errors return: {"detail": "Error message"}
+
+================================================================================
+6. DATABASE & STORAGE
+================================================================================
+
+CURRENT IMPLEMENTATION: In-Memory Storage
+------------------------------------------
+Data Type: Dynamically generated on-demand
+Storage: RAM (Python variables, Pandas DataFrames)
+Persistence: None (data regenerated per request)
+
+CITY CONFIGURATION:
+------------------
+Location: aqi_predictor.py → self.cities dictionary
+Structure: {
+  'CityName': {
+    'base_aqi': integer,
+    'pollution_level': string
+  }
+}
+
+Example:
+self.cities = {
+  'Delhi': {'base_aqi': 180, 'pollution_level': 'very_high'},
+  'Bangalore': {'base_aqi': 85, 'pollution_level': 'moderate'}
+}
+
+DATA GENERATION:
+---------------
+- No persistent database
+- All data computed in real-time
+- Uses seeded random number generator for consistency
+- Seed: hash(city_name) % 2^32
+- Same city always generates same pattern
+
+ADVANTAGES:
+-----------
+✓ No database setup required
+✓ No data storage costs
+✓ Instant deployment
+✓ Deterministic results
+✓ Always fresh calculations
+
+LIMITATIONS:
+-----------
+✗ No historical trend tracking
+✗ Cannot store user preferences
+✗ No actual real-time data
+✗ Limited to demo/simulation mode
+
+FUTURE DATABASE OPTIONS:
+-----------------------
+For production deployment:
+
+1. PostgreSQL + TimescaleDB
+   - Time series optimization
+   - Store actual historical data
+   - User accounts and preferences
+
+2. MongoDB
+   - Flexible schema for varying data
+   - Easy to scale
+   - Document-based storage
+
+3. Redis
+   - Caching layer
+   - Fast in-memory access
+   - Session management
+
+4. InfluxDB
+   - Purpose-built for time series
+   - High write throughput
+   - Built-in downsampling
+
+================================================================================
+7. FRONTEND COMPONENTS
+================================================================================
+
+HTML STRUCTURE (index.html)
+---------------------------
+1. Header Section
+   - Title: "Air Quality Index Predictor"
+   - Subtitle with city focus
+
+2. City Selection Card
+   - Dropdown: <select id="citySelect">
+   - Two action buttons:
+     * viewHistoricalBtn: "View Live AQI"
+     * viewPredictionBtn: "Predict Future AQI"
+
+3. Results Container (initially hidden)
+   - Selected city display
+   - Current AQI card
+   - Health suggestions section
+   - Chart section (Canvas element)
+   - Hourly forecast grid
+   - Toggle buttons (12/24/48 hours)
+
+4. Legend Section
+   - 6 AQI category cards
+   - Color codes and descriptions
+
+5. Footer
+   - Disclaimer
+   - Copyright info
+
+CSS ARCHITECTURE (style.css)
+-----------------------------
+Design System:
+- CSS Custom Properties (--primary-color, --text-primary, etc.)
+- Responsive grid layouts
+- Flexbox for component alignment
+
+Key Styles:
+- Gradient backgrounds for headers
+- Shadow effects for depth
+- Color-coded AQI categories
+- Smooth transitions and hover effects
+- Mobile-first responsive design
+
+Breakpoints:
+- Desktop: Default (1200px max-width)
+- Tablet: 768px and below
+- Mobile: Inherited from tablet
+
+JAVASCRIPT MODULES (script.js)
+-------------------------------
+Global Variables:
+- aqiChart: Chart.js instance
+- fullPredictionData: Cached prediction response
+- selectedCity: Current city selection
+- currentView: 'historical' or 'prediction'
+
+Key Functions:
+1. loadCities()
+   - Fetches /api/cities
+   - Populates dropdown
+
+2. setupEventListeners()
+   - City selection handler
+   - Button click handlers
+   - Toggle button setup
+
+3. loadHistoricalData(city, hours)
+   - Fetch historical AQI
+   - Update all UI components
+   - Render chart
+
+4. loadPredictionData(city)
+   - Fetch predictions
+   - Update UI
+   - Render dual-line chart
+
+5. updateCurrentAQI(data)
+   - Large AQI number display
+   - Category badge with colors
+   - Description text
+
+6. updateHealthSuggestions(healthData)
+   - Create suggestion cards
+   - Apply warning classes
+   - Display emoji icons
+
+7. updateHistoricalChart(data)
+   - Single line chart
+   - Historical data only
+
+8. updatePredictionChart(data)
+   - Dual line chart
+   - Historical + predictions
+   - Confidence bands
+
+9. updateForecastGrid(dataArray, hours, isHistorical)
+   - Create grid items
+   - Color code by category
+   - Show confidence ranges
+
+CHART.JS CONFIGURATION
+-----------------------
+Chart Type: Line chart
+Features:
+- Responsive sizing
+- Interactive tooltips
+- Multiple datasets (historical, predicted, confidence)
+- Custom styling (colors, dash patterns)
+- Smooth curves (tension: 0.4)
+- Grid lines and axis labels
+
+================================================================================
+8. BACKEND MODULES
+================================================================================
+
+MODULE: app.py (FastAPI Application)
+-------------------------------------
+Class: FastAPI app instance
+Dependencies:
+- FastAPI, HTTPException
+- StaticFiles, FileResponse, HTMLResponse
+- CORSMiddleware
+- datetime
+- aqi_predictor.AQIPredictor
+
+Key Components:
+1. CORS Configuration
+   - Allow all origins (for development)
+   - Allow all methods and headers
+
+2. Static File Mounting
+   - /static → static/ directory
+   - Serves HTML, CSS, JS, images
+
+3. Route Handlers (7 endpoints)
+   - See API Endpoints section
+
+4. Error Handling
+   - Try-except blocks
+   - HTTPException for errors
+   - Detailed error messages
+
+MODULE: aqi_predictor.py (ML Engine)
+-------------------------------------
+Class: AQIPredictor
+
+Attributes:
+- prediction_hours: 48
+- lookback_hours: 168 (7 days)
+- cities: Dictionary of 14 Indian cities
+
+Methods:
+
+1. __init__()
+   - Initialize predictor
+   - Load city configurations
+
+2. generate_sample_historical_data(hours, city)
+   Input: hours (int), city (str)
+   Output: Pandas DataFrame
+   Process:
+   - Get city config (base_aqi)
+   - Create timestamp range
+   - For each timestamp:
+     * Calculate all factors
+     * Combine into final AQI
+   - Return DataFrame with columns: timestamp, aqi, city
+
+3. predict_next_48_hours(historical_data, city)
+   Input: DataFrame (optional), city (str)
+   Output: DataFrame
+   Process:
+   - Generate historical if not provided
+   - Extract hourly patterns
+   - Calculate trend
+   - Generate 48 predictions
+   - Calculate confidence intervals
+   - Return DataFrame with predictions
+
+4. categorize_aqi(aqi_value)
+   Input: float
+   Output: dict {category, color, description}
+   Logic: 6-tier EPA standard classification
+
+5. get_health_suggestions(aqi_value)
+   Input: float
+   Output: dict {level, suggestions[], icon}
+   Logic: 6 levels of health recommendations
+
+6. get_available_cities()
+   Output: list of city names
+   
+7. get_full_prediction(city)
+   Input: city (str)
+   Output: Complete dict with all data
+   Process:
+   - Generate historical
+   - Generate predictions
+   - Get current AQI
+   - Categorize
+   - Get health suggestions
+   - Combine all data
+
+CITY DATA STRUCTURE:
+-------------------
+14 Indian cities with realistic base AQI:
+- Very High: Delhi (180), Ghaziabad (170), Noida (165), Faridabad (160)
+- High: Kanpur (155), Lucknow (150), Patna (145), Kolkata (130), Ahmedabad (120)
+- Moderate: Mumbai (110), Pune (105), Hyderabad (100), Chennai (95), Bangalore (85)
+
+================================================================================
+9. KEY FEATURES & FUNCTIONALITIES
+================================================================================
+
+CORE FEATURES:
+--------------
+1. Multi-City Support
+   - 14 major Indian cities
+   - City-specific base pollution levels
+   - Realistic pollution patterns per city
+
+2. Historical Data View
+   - Last 12/24/48 hours
+   - Real-time current AQI
+   - Color-coded visualization
+   - Hourly breakdown grid
+
+3. Future Predictions
+   - Next 24/48 hours forecast
+   - Confidence intervals (95% level)
+   - ML-based time series forecasting
+   - Combined historical + prediction charts
+
+4. Health Recommendations
+   - 6-tier suggestion system
+   - AQI-specific advice
+   - Emoji indicators
+   - Detailed safety measures
+
+5. Interactive Charts
+   - Zoomable, responsive
+   - Hover tooltips
+   - Multiple data series
+   - Color-coded categories
+
+6. Responsive Design
+   - Mobile optimized
+   - Tablet friendly
+   - Desktop enhanced
+   - Adaptive layouts
+
+TECHNICAL FEATURES:
+-------------------
+1. RESTful API Architecture
+   - Clean endpoint design
+   - JSON responses
+   - Error handling
+   - Documentation ready
+
+2. Async Processing
+   - FastAPI async handlers
+   - Non-blocking I/O
+   - High concurrency
+
+3. Real-time Calculations
+   - On-demand data generation
+   - No pre-processing needed
+   - Instant results
+
+4. Pattern Recognition
+   - Daily cycles
+   - Weekly patterns
+   - Seasonal variations
+   - Traffic patterns
+   - Rush hours
+
+5. Statistical Analysis
+   - Trend detection
+   - Confidence intervals
+   - Standard deviation
+   - Moving averages
+
+================================================================================
+10. DEPLOYMENT & CONFIGURATION
+================================================================================
+
+SYSTEM REQUIREMENTS:
+--------------------
+- Python 3.12 or higher
+- 512 MB RAM minimum
+- 50 MB disk space
+- Modern web browser
+
+INSTALLATION STEPS:
+-------------------
+1. Create virtual environment
+   python -m venv .venv
+
+2. Activate environment
+   Linux/Mac: source .venv/bin/activate
+   Windows: .venv\Scripts\activate
+
+3. Install dependencies
+   pip install -r requirements.txt
+
+4. Run application
+   python app.py
+   OR
+   uvicorn app:app --host 0.0.0.0 --port 8000
+
+CONFIGURATION OPTIONS:
+----------------------
+1. Server Configuration (app.py)
+   - Host: 0.0.0.0 (all interfaces)
+   - Port: 8000
+   - Reload: True (development mode)
+
+2. Model Configuration (aqi_predictor.py)
+   - prediction_hours: 48
+   - lookback_hours: 168
+   - Add/remove cities in self.cities
+
+3. Frontend Configuration (script.js)
+   - API base URL (relative paths)
+   - Chart colors and styles
+   - Refresh intervals
+
+ENVIRONMENT VARIABLES:
+----------------------
+None currently required
+Can add:
+- API_HOST
+- API_PORT
+- DEBUG_MODE
+- LOG_LEVEL
+
+PRODUCTION DEPLOYMENT:
+----------------------
+Recommendations:
+1. Use Gunicorn/Uvicorn with workers
+2. Set up NGINX reverse proxy
+3. Enable HTTPS with SSL certificates
+4. Configure CORS for specific origins
+5. Add rate limiting
+6. Implement caching (Redis)
+7. Set up monitoring (Prometheus, Grafana)
+8. Use real AQI data APIs
+9. Add database for persistence
+10. Implement user authentication
+
+DOCKER DEPLOYMENT (Future):
+---------------------------
+Dockerfile template:
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000"]
+
+MONITORING & LOGGING:
+---------------------
+Current: Console output only
+Future:
+- Application logs
+- Access logs
+- Error tracking
+- Performance metrics
+- Health checks
+
+================================================================================
+WORKFLOW SUMMARY DIAGRAM
+================================================================================
+
+User Request → FastAPI Endpoint → AQIPredictor Class → ML Algorithm
+     ↓              ↓                    ↓                    ↓
+  Browser ← JSON Response ← Data Processing ← Calculations
+     ↓
+JavaScript Processing
+     ↓
+Chart.js Visualization + DOM Updates
+     ↓
+User sees results
+
+================================================================================
+END OF TECHNICAL DOCUMENTATION
+================================================================================
+Generated: November 4, 2025
+For: AQI Predictor v1.0
+Contact: Project Team
+================================================================================

@@ -1,0 +1,399 @@
+================================================================================
+FORMULAS AND ALGORITHMS REFERENCE
+================================================================================
+Project: AQI Predictor - Machine Learning System
+Version: 2.0
+Date: November 5, 2025
+================================================================================
+
+This document lists all mathematical formulas and algorithms used in the
+AQI prediction system.
+
+================================================================================
+1. MACHINE LEARNING ALGORITHMS
+================================================================================
+
+1.1 GRADIENT BOOSTING REGRESSOR (Primary Model)
+------------------------------------------------
+Algorithm: Ensemble method that builds sequential decision trees
+
+Formula:
+    F(x) = F₀(x) + η·Σᵢ₌₁ᵐ hᵢ(x)
+    
+    Where:
+    - F(x) = Final prediction
+    - F₀(x) = Initial prediction (mean of training data)
+    - η = Learning rate (0.1)
+    - hᵢ(x) = Individual tree predictions
+    - m = Number of trees (150)
+
+How Used:
+- Trained on 245,616 historical AQI records
+- Predicts AQI based on 28 input features
+- Configuration: max_depth=7, min_samples_split=10
+
+1.2 RANDOM FOREST REGRESSOR (Alternative Model)
+------------------------------------------------
+Algorithm: Ensemble of parallel decision trees with averaging
+
+Formula:
+    F(x) = (1/n)·Σᵢ₌₁ⁿ Tᵢ(x)
+    
+    Where:
+    - F(x) = Final prediction
+    - Tᵢ(x) = Individual tree predictions
+    - n = Number of trees (100)
+
+How Used:
+- Trained alongside Gradient Boosting for comparison
+- Serves as backup model
+- Configuration: max_depth=20, bootstrap sampling
+
+
+================================================================================
+2. FEATURE ENGINEERING FORMULAS
+================================================================================
+
+2.1 LAG FEATURES
+----------------
+Formula:
+    AQI_lag_h(t) = AQI(t - h)
+    
+    Where:
+    - t = Current timestamp
+    - h = Lag hours {1, 3, 6, 12, 24}
+
+How Used:
+- Captures recent pollution trends
+- Example: AQI_lag_24h gives AQI from 24 hours ago
+- Applied to both AQI and PM2.5 values
+
+2.2 ROLLING MEAN (Moving Average)
+----------------------------------
+Formula:
+    MA_w(t) = (1/w)·Σᵢ₌₀ʷ⁻¹ AQI(t - i)
+    
+    Where:
+    - w = Window size {6, 24 hours}
+    - t = Current timestamp
+
+How Used:
+- Smooths out short-term fluctuations
+- 6-hour window for recent trends
+- 24-hour window for daily patterns
+
+2.3 ROLLING STANDARD DEVIATION
+-------------------------------
+Formula:
+    σ_w(t) = √[(1/w)·Σᵢ₌₀ʷ⁻¹ (AQI(t-i) - MA_w(t))²]
+    
+    Where:
+    - w = Window size (6 hours)
+    - MA_w(t) = Rolling mean
+
+How Used:
+- Measures AQI volatility
+- High σ indicates unstable air quality
+- Helps model understand variation patterns
+
+
+================================================================================
+3. PREPROCESSING FORMULAS
+================================================================================
+
+3.1 STANDARD SCALING (Z-SCORE NORMALIZATION)
+---------------------------------------------
+Formula:
+    x_scaled = (x - μ) / σ
+    
+    Where:
+    - x = Original feature value
+    - μ = Mean of feature across training data
+    - σ = Standard deviation of feature
+
+How Used:
+- Applied to all 28 features before model training
+- Ensures features have mean=0, std=1
+- Prevents features with large values from dominating
+
+3.2 TEMPERATURE GENERATION (SINUSOIDAL MODEL)
+----------------------------------------------
+Formula:
+    T(h, m) = T_base(m) + A·sin((h - 6)·π/12) + ε
+    
+    Where:
+    - T_base(m) = Base temperature for month m
+    - A = Amplitude (8°C for diurnal variation)
+    - h = Hour of day (0-23)
+    - ε ~ N(0, 2) = Random noise
+
+How Used:
+- Generates realistic temperature patterns
+- Winter: T_base=18°C, Summer: 35°C, Monsoon: 28°C
+- Used in training data and future predictions
+
+
+================================================================================
+4. MODEL EVALUATION METRICS
+================================================================================
+
+4.1 MEAN ABSOLUTE ERROR (MAE)
+------------------------------
+Formula:
+    MAE = (1/n)·Σᵢ₌₁ⁿ |yᵢ - ŷᵢ|
+    
+    Where:
+    - yᵢ = Actual AQI value
+    - ŷᵢ = Predicted AQI value
+    - n = Number of samples
+
+Result: MAE = 3.59 AQI points
+
+How Used:
+- Primary metric for model selection
+- Lower is better (0 = perfect)
+- Interpretable: average prediction error
+
+4.2 ROOT MEAN SQUARED ERROR (RMSE)
+-----------------------------------
+Formula:
+    RMSE = √[(1/n)·Σᵢ₌₁ⁿ (yᵢ - ŷᵢ)²]
+    
+Result: RMSE = 4.51
+
+How Used:
+- Penalizes large errors more than MAE
+- Sensitive to outliers
+- Same units as target variable (AQI points)
+
+4.3 R² SCORE (COEFFICIENT OF DETERMINATION)
+--------------------------------------------
+Formula:
+    R² = 1 - (SS_res / SS_tot)
+    
+    Where:
+    - SS_res = Σ(yᵢ - ŷᵢ)² = Residual sum of squares
+    - SS_tot = Σ(yᵢ - ȳ)² = Total sum of squares
+    - ȳ = Mean of actual values
+
+Result: R² = 0.9947 (99.47%)
+
+How Used:
+- Measures proportion of variance explained
+- Range: [0, 1], where 1 = perfect fit
+- 0.9947 means model explains 99.47% of variance
+
+4.4 MEAN ABSOLUTE PERCENTAGE ERROR (MAPE)
+------------------------------------------
+Formula:
+    MAPE = (100/n)·Σᵢ₌₁ⁿ |(yᵢ - ŷᵢ)/yᵢ|
+    
+Result: MAPE = 3.96%
+
+How Used:
+- Percentage-based error metric
+- Easy to interpret: "predictions are off by ~4%"
+- Scale-independent (good for comparing models)
+
+
+================================================================================
+5. AQI CALCULATION FORMULAS
+================================================================================
+
+5.1 POLLUTANT-TO-AQI ESTIMATION
+--------------------------------
+Simplified linear approximations:
+
+    PM2.5 = AQI × 0.5
+    PM10 = AQI × 0.8
+    NO₂ = AQI × 0.3
+    SO₂ = AQI × 0.2
+    CO = AQI × 0.05
+    O₃ = AQI × 0.4
+
+How Used:
+- Converts AQI to individual pollutant concentrations
+- Used in training data generation
+- Provides breakdown for pollutant analysis module
+
+5.2 AQI FROM ENVIRONMENTAL FACTORS
+-----------------------------------
+Formula (Training Data Generation):
+
+    AQI(t) = AQI_base + ΔSeasonal + ΔTime + ΔWeather + ε
+    
+    Where:
+    - AQI_base = City-specific baseline
+    - ΔSeasonal = Seasonal adjustment
+    - ΔTime = Time-of-day/week adjustment
+    - ΔWeather = Weather impact
+    - ε = Random variation
+
+Components:
+    ΔSeasonal = {
+        +80 (Nov-Feb: winter pollution)
+        -40 (Jun-Aug: monsoon cleaning)
+        0 (other months)
+    }
+    
+    ΔTime = {
+        +15 (rush hours: 7-9 AM, 6-9 PM)
+        -10 (early morning: 3-5 AM)
+        -12 (weekends)
+    }
+    
+    ΔWeather = -2·wind_speed - min(3·rainfall, 30)
+
+How Used:
+- Generates realistic synthetic training data
+- Simulates real-world pollution patterns
+- Incorporates domain knowledge
+
+
+================================================================================
+6. PREDICTION ALGORITHM
+================================================================================
+
+6.1 ITERATIVE 48-HOUR FORECAST
+-------------------------------
+Algorithm:
+
+    For h = 1 to 48:
+        1. X(t+h) = [lag_features, rolling_stats, weather(t+h), 
+                     pollutants, time_features(t+h)]
+        2. X_scaled(t+h) = scaler.transform(X(t+h))
+        3. AQI(t+h) = model.predict(X_scaled(t+h))
+        4. Append AQI(t+h) to historical data
+        5. Update lag features and rolling stats
+
+How Used:
+- Predicts one hour at a time
+- Uses previous predictions as input for future predictions
+- Creates self-referential 48-hour forecast
+
+
+================================================================================
+7. STATISTICAL FORMULAS (FALLBACK MODE)
+================================================================================
+
+7.1 EXPONENTIAL SMOOTHING (if ML unavailable)
+----------------------------------------------
+Formula:
+    Ŝ(t) = α·X(t) + (1-α)·Ŝ(t-1)
+    
+    Where:
+    - α = Smoothing factor (0.3)
+    - X(t) = Current observation
+    - Ŝ(t) = Smoothed value
+
+How Used:
+- Reduces noise in statistical predictions
+- Only used if ML model is unavailable
+- Provides baseline forecast capability
+
+
+================================================================================
+8. PROBABILITY & DISTRIBUTIONS
+================================================================================
+
+8.1 NORMAL DISTRIBUTION (NOISE GENERATION)
+-------------------------------------------
+Formula:
+    X ~ N(μ, σ²)
+    
+    PDF: f(x) = (1/(σ√(2π)))·e^(-(x-μ)²/(2σ²))
+
+How Used:
+- Adds realistic random variation to training data
+- μ=0, σ varies by city (15-35 AQI volatility)
+- Simulates natural pollution fluctuations
+
+8.2 GAMMA DISTRIBUTION (WIND SPEED)
+------------------------------------
+Formula:
+    X ~ Gamma(k, θ)
+    
+    Where:
+    - k = Shape parameter (3)
+    - θ = Scale parameter (2)
+
+How Used:
+- Generates realistic wind speed values
+- Non-negative values only
+- Right-skewed distribution (occasional high winds)
+
+8.3 EXPONENTIAL DISTRIBUTION (RAINFALL)
+----------------------------------------
+Formula:
+    X ~ Exp(λ)
+    
+    PDF: f(x) = λ·e^(-λx), for x ≥ 0
+
+How Used:
+- Models rainfall amounts
+- λ = 1/5 (monsoon) or 1/0.2 (dry season)
+- Most days have little rain, occasional heavy rain
+
+
+================================================================================
+9. CONFIDENCE INTERVALS (FUTURE ENHANCEMENT)
+================================================================================
+
+Formula (not currently implemented):
+    CI = prediction ± (z_α/2 × σ_prediction)
+    
+    Where:
+    - z_α/2 = 1.96 for 95% confidence
+    - σ_prediction = Standard error of prediction
+
+Planned Use:
+- Provide uncertainty bounds on predictions
+- "AQI will be 150 ± 10 with 95% confidence"
+
+
+================================================================================
+10. OPTIMIZATION ALGORITHMS
+================================================================================
+
+10.1 GRADIENT DESCENT (used internally by Gradient Boosting)
+-------------------------------------------------------------
+Formula:
+    θ(t+1) = θ(t) - η·∇L(θ(t))
+    
+    Where:
+    - θ = Model parameters
+    - η = Learning rate (0.1)
+    - ∇L = Gradient of loss function
+
+How Used:
+- Optimizes tree weights during training
+- Minimizes squared error loss
+- Iterative improvement over 150 trees
+
+
+================================================================================
+SUMMARY
+================================================================================
+
+Primary Algorithms:
+✓ Gradient Boosting Regression (Main ML model)
+✓ Standard Scaling (Feature normalization)
+✓ Lag Features + Rolling Statistics (Time series features)
+✓ Iterative Forecasting (48-hour predictions)
+
+Key Metrics:
+✓ MAE = 3.59 AQI points
+✓ RMSE = 4.51
+✓ R² = 0.9947
+✓ MAPE = 3.96%
+
+Mathematical Foundations:
+✓ Ensemble learning (boosting, bagging)
+✓ Time series analysis (lags, rolling windows)
+✓ Statistical normalization (z-scores)
+✓ Probability distributions (Normal, Gamma, Exponential)
+✓ Regression metrics (MAE, RMSE, R², MAPE)
+
+================================================================================
+END OF FORMULAS AND ALGORITHMS REFERENCE
+================================================================================

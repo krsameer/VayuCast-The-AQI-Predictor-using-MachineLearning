@@ -1,0 +1,43 @@
+# Azure ML AutoML Regression Job for VayuCast AQI Prediction
+$schema: https://azuremlschemas.azureedge.net/latest/automlJob.schema.json
+name: vayucast-aqi-automl
+experiment_name: vayucast_automl_regression
+description: AutoML regression to predict AQI using engineered weather & pollutant features
+
+compute: azureml:aqi-compute
+
+# Create compute automatically if not exists via CLI before job submission:
+# az ml compute create -n aqi-compute --type amlcompute --size STANDARD_DS3_V2 --min-instances 0 --max-instances 1 --idle-time-before-scale-down 300
+
+task: regression
+primary_metric: r2_score
+
+limits:
+  timeout_minutes: 45            # Adjust upwards for more thorough search
+  max_trials: 30                  # Number of model configurations
+  max_concurrent_trials: 1        # Free tier: 1 at a time
+
+training_data:
+  data: azureml:aqi-training-data:1
+  target_column_name: aqi
+
+log_verbosity: debug
+
+featurization:
+  mode: auto
+
+sweep:
+  sampling_algorithm: random
+
+# Enable stacking and voting ensembles
+ensemble:
+  enable_stack_ensemble: true
+  enable_vote_ensemble: true
+
+outputs:
+  best_model:
+    type: mlflow_model
+
+# Environment definition referencing conda spec
+environment_variables: {}
+

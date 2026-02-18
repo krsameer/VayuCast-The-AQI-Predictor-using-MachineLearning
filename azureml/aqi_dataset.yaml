@@ -1,0 +1,13 @@
+# Azure ML Data Asset definition for AQI training data
+$schema: https://azuremlschemas.azureedge.net/latest/data.schema.json
+name: aqi-training-data
+version: 1
+description: AQI training data for 14 Indian cities (2 years hourly)
+type: uri_file
+# Path is relative to this YAML file's directory (azureml/). Data lives in ../data/
+path: ../data/aqi_training_data.csv
+# Optional tags
+tags:
+  project: VayuCast
+  type: training
+  format: csv

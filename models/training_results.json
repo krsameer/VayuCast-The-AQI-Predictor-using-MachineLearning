@@ -1,0 +1,390 @@
+{
+  "random_forest": {
+    "rmse": 4.212640937390754,
+    "mae": 3.1302310561061546,
+    "r2": 0.99915192532969,
+    "mape": 3.5433656965400298,
+    "city_metrics": {
+      "Ahmedabad": {
+        "mae": 3.235528219700771,
+        "r2": 0.9990710004674339
+      },
+      "Amritsar": {
+        "mae": 2.9597397446325164,
+        "r2": 0.9992472664468274
+      },
+      "Bangalore": {
+        "mae": 3.4755213433702403,
+        "r2": 0.9964245046750733
+      },
+      "Chandigarh": {
+        "mae": 2.9682827821085227,
+        "r2": 0.999207290079467
+      },
+      "Chennai": {
+        "mae": 3.4626112249367074,
+        "r2": 0.9978072333356309
+      },
+      "Delhi": {
+        "mae": 2.976856586206309,
+        "r2": 0.9991446819554832
+      },
+      "Faridabad": {
+        "mae": 3.0293484492767693,
+        "r2": 0.9991731974675317
+      },
+      "Ghaziabad": {
+        "mae": 2.971879108271146,
+        "r2": 0.9991782338789629
+      },
+      "Hyderabad": {
+        "mae": 3.428738944909233,
+        "r2": 0.9984413325655539
+      },
+      "Jaipur": {
+        "mae": 3.0711128190085892,
+        "r2": 0.9991839011936628
+      },
+      "Kanpur": {
+        "mae": 2.941512444546974,
+        "r2": 0.9992391611337066
+      },
+      "Kolkata": {
+        "mae": 3.1472345114314524,
+        "r2": 0.9991458597815679
+      },
+      "Lucknow": {
+        "mae": 3.1213356401244656,
+        "r2": 0.9991531233831091
+      },
+      "Ludhiana": {
+        "mae": 2.9281050370448303,
+        "r2": 0.9992624074316833
+      },
+      "Mumbai": {
+        "mae": 3.291066101979589,
+        "r2": 0.9988205126958498
+      },
+      "Noida": {
+        "mae": 2.957389700009503,
+        "r2": 0.9992090559623289
+      },
+      "Patna": {
+        "mae": 3.087870042725645,
+        "r2": 0.999186111155124
+      },
+      "Pune": {
+        "mae": 3.290026309627521,
+        "r2": 0.9988791184337199
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "co",
+        "importance": 0.25766468426950234
+      },
+      {
+        "feature": "pm10",
+        "importance": 0.21883577843496732
+      },
+      {
+        "feature": "so2",
+        "importance": 0.208901665246444
+      },
+      {
+        "feature": "o3",
+        "importance": 0.18872205271878123
+      },
+      {
+        "feature": "no2",
+        "importance": 0.12482012248298288
+      },
+      {
+        "feature": "pressure",
+        "importance": 6.337484698310726e-05
+      },
+      {
+        "feature": "aqi_rolling_std_6h",
+        "importance": 6.322233204285198e-05
+      },
+      {
+        "feature": "wind_speed",
+        "importance": 6.181483334559684e-05
+      },
+      {
+        "feature": "humidity",
+        "importance": 6.133707681859218e-05
+      },
+      {
+        "feature": "temperature",
+        "importance": 5.972811297169842e-05
+      },
+      {
+        "feature": "rainfall",
+        "importance": 5.851712923463157e-05
+      },
+      {
+        "feature": "aqi_rolling_mean_24h",
+        "importance": 5.6673658465341305e-05
+      },
+      {
+        "feature": "pm25_lag_24h",
+        "importance": 5.027438468096216e-05
+      },
+      {
+        "feature": "aqi_rolling_mean_6h",
+        "importance": 4.994226672529815e-05
+      },
+      {
+        "feature": "pm25_lag_1h",
+        "importance": 4.937408794736202e-05
+      },
+      {
+        "feature": "aqi_lag_24h",
+        "importance": 4.917886183913581e-05
+      },
+      {
+        "feature": "aqi_lag_1h",
+        "importance": 4.9013952489108934e-05
+      },
+      {
+        "feature": "pm25_lag_12h",
+        "importance": 4.8477380118493285e-05
+      },
+      {
+        "feature": "aqi_lag_12h",
+        "importance": 4.669674796609651e-05
+      },
+      {
+        "feature": "pm25_lag_3h",
+        "importance": 4.641234879822182e-05
+      },
+      {
+        "feature": "pm25_lag_6h",
+        "importance": 4.641121569570228e-05
+      },
+      {
+        "feature": "aqi_lag_3h",
+        "importance": 4.600181865846122e-05
+      },
+      {
+        "feature": "hour",
+        "importance": 4.559792547760968e-05
+      },
+      {
+        "feature": "aqi_lag_6h",
+        "importance": 4.505989154718132e-05
+      },
+      {
+        "feature": "day_of_week",
+        "importance": 2.6082591339919514e-05
+      },
+      {
+        "feature": "month",
+        "importance": 2.411960035695344e-05
+      },
+      {
+        "feature": "is_rush_hour",
+        "importance": 5.721436708724398e-06
+      },
+      {
+        "feature": "is_weekend",
+        "importance": 2.6643471108894135e-06
+      }
+    ]
+  },
+  "gradient_boosting": {
+    "rmse": 4.213709119515932,
+    "mae": 3.1326193883441067,
+    "r2": 0.9991514951895145,
+    "mape": 3.5166654616994713,
+    "city_metrics": {
+      "Ahmedabad": {
+        "mae": 3.251763290755966,
+        "r2": 0.9990638580142478
+      },
+      "Amritsar": {
+        "mae": 2.9643568199328136,
+        "r2": 0.9992419505365986
+      },
+      "Bangalore": {
+        "mae": 3.4775236195862766,
+        "r2": 0.9963791995237239
+      },
+      "Chandigarh": {
+        "mae": 2.9833262514354786,
+        "r2": 0.9992104620007998
+      },
+      "Chennai": {
+        "mae": 3.450950208189338,
+        "r2": 0.9978191119344546
+      },
+      "Delhi": {
+        "mae": 2.979387831024266,
+        "r2": 0.9991524753635516
+      },
+      "Faridabad": {
+        "mae": 3.0145743404127465,
+        "r2": 0.9991854564612552
+      },
+      "Ghaziabad": {
+        "mae": 2.9721289432559224,
+        "r2": 0.9991770666285362
+      },
+      "Hyderabad": {
+        "mae": 3.424574429704209,
+        "r2": 0.9984326869156402
+      },
+      "Jaipur": {
+        "mae": 3.0808943710235246,
+        "r2": 0.9991822141534699
+      },
+      "Kanpur": {
+        "mae": 2.954860981376419,
+        "r2": 0.9992347436395983
+      },
+      "Kolkata": {
+        "mae": 3.141713654759968,
+        "r2": 0.999152737259651
+      },
+      "Lucknow": {
+        "mae": 3.123748429285125,
+        "r2": 0.9991554528819663
+      },
+      "Ludhiana": {
+        "mae": 2.9249379291561968,
+        "r2": 0.9992659234080549
+      },
+      "Mumbai": {
+        "mae": 3.2927296006025855,
+        "r2": 0.9988132992860514
+      },
+      "Noida": {
+        "mae": 2.95711603574366,
+        "r2": 0.9992095429934909
+      },
+      "Patna": {
+        "mae": 3.113406665539177,
+        "r2": 0.9991800143251749
+      },
+      "Pune": {
+        "mae": 3.2791555884102555,
+        "r2": 0.9988776249559197
+      }
+    },
+    "feature_importance": [
+      {
+        "feature": "pm10",
+        "importance": 0.23921326309126206
+      },
+      {
+        "feature": "o3",
+        "importance": 0.21001213782811015
+      },
+      {
+        "feature": "no2",
+        "importance": 0.19296794219889685
+      },
+      {
+        "feature": "co",
+        "importance": 0.19211066418531544
+      },
+      {
+        "feature": "so2",
+        "importance": 0.16552032003299488
+      },
+      {
+        "feature": "aqi_rolling_mean_24h",
+        "importance": 5.3296815370286594e-05
+      },
+      {
+        "feature": "aqi_rolling_mean_6h",
+        "importance": 1.5603433323836953e-05
+      },
+      {
+        "feature": "wind_speed",
+        "importance": 1.0539719361069956e-05
+      },
+      {
+        "feature": "rainfall",
+        "importance": 1.0353000426682655e-05
+      },
+      {
+        "feature": "aqi_lag_1h",
+        "importance": 7.499504563785351e-06
+      },
+      {
+        "feature": "pm25_lag_24h",
+        "importance": 6.714198838500666e-06
+      },
+      {
+        "feature": "aqi_rolling_std_6h",
+        "importance": 6.419634142918532e-06
+      },
+      {
+        "feature": "aqi_lag_24h",
+        "importance": 6.115534925541552e-06
+      },
+      {
+        "feature": "temperature",
+        "importance": 6.093225486735663e-06
+      },
+      {
+        "feature": "humidity",
+        "importance": 5.6278553161196816e-06
+      },
+      {
+        "feature": "pressure",
+        "importance": 5.5631280815533216e-06
+      },
+      {
+        "feature": "pm25_lag_1h",
+        "importance": 5.4038617110384415e-06
+      },
+      {
+        "feature": "pm25_lag_6h",
+        "importance": 4.9670796639442154e-06
+      },
+      {
+        "feature": "pm25_lag_12h",
+        "importance": 4.926019932022752e-06
+      },
+      {
+        "feature": "aqi_lag_12h",
+        "importance": 4.215918884345509e-06
+      },
+      {
+        "feature": "aqi_lag_6h",
+        "importance": 4.105739905805827e-06
+      },
+      {
+        "feature": "aqi_lag_3h",
+        "importance": 3.877942880232832e-06
+      },
+      {
+        "feature": "pm25_lag_3h",
+        "importance": 3.7276565392284434e-06
+      },
+      {
+        "feature": "is_rush_hour",
+        "importance": 3.5449280384225017e-06
+      },
+      {
+        "feature": "hour",
+        "importance": 2.9556463297147822e-06
+      },
+      {
+        "feature": "month",
+        "importance": 2.2867191164357412e-06
+      },
+      {
+        "feature": "day_of_week",
+        "importance": 1.4772012988157445e-06
+      },
+      {
+        "feature": "is_weekend",
+        "importance": 3.5789928348622464e-07
+      }
+    ]
+  }
+}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The AQI Predictor</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+
+        <header class="header">
+            <div class="header-content">
+                <h1>🌤️ Data-Driven Air Quality Forecasting</h1>
+                <p class="subtitle">Advanced ML-Powered Air Quality Monitoring & Prediction for Indian Cities</p>
+            </div>
+            
+
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-module="main">🏠 Main Dashboard</button>
+                <button class="nav-tab" data-module="pollutants">🧪 Pollutant Analysis</button>
+                <button class="nav-tab" data-module="compare">📊 City Comparison</button>
+                <button class="nav-tab" data-module="activities">🏃 Activity Planner</button>
+                <button class="nav-tab" data-module="purifier">💨 Air Purifier Guide</button>
+                <button class="nav-tab" data-module="trends">📈 Trends & Analytics</button>
+            </nav>
+            
+            <div class="creators-credit">
+                Made by Kumar Sameer & Kavya R
+            </div>
+        </header>
+
+        <div class="city-selection-section" id="mainModule">
+            <div class="card">
+                <h2>Select a City</h2>
+                <div class="city-selector-container">
+                    <select id="citySelect" class="city-dropdown">
+                        <option value="">Choose an Indian city...</option>
+                    </select>
+                    <div class="action-buttons">
+                        <button id="viewHistoricalBtn" class="action-btn primary-btn" disabled>
+                            � View Live AQI
+                        </button>
+                        <button id="viewPredictionBtn" class="action-btn secondary-btn" disabled>
+                            🔮 Predict Future AQI
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    
+        <div id="resultsContainer" style="display: none;">
+
+            <div class="selected-city-info">
+                <h3>📍 <span id="selectedCityName">--</span></h3>
+            </div>
+
+       
+        <div class="current-aqi-section">
+            <div class="current-aqi-card">
+                <h2>Current Air Quality</h2>
+                <div class="aqi-display">
+                    <div class="aqi-value" id="currentAQI">--</div>
+                    <div class="aqi-category" id="currentCategory">Select a city</div>
+                </div>
+                <div class="aqi-description" id="currentDescription"></div>
+                <div class="last-update" id="lastUpdate">Select a city to view data</div>
+            </div>
+        </div>
+
+        
+        <div id="healthSuggestionsSection" class="health-section" style="display: none;">
+            <div class="card">
+                <h2><span id="healthIcon">💡</span> Health Recommendations</h2>
+                <div id="healthSuggestionsList" class="suggestions-list">
+                    <!-- Suggestions will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="chart-section" id="chartSection" style="display: none;">
+            <div class="card">
+                <h2 id="chartTitle">Historical AQI Data</h2>
+                <div class="chart-container">
+                    <canvas id="aqiChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="forecast-section" id="forecastSection" style="display: none;">
+            <div class="card">
+                <h2 id="forecastTitle">Hourly Breakdown</h2>
+                <div class="forecast-toggle">
+                    <button class="toggle-btn active" data-hours="12">12 Hours</button>
+                    <button class="toggle-btn" data-hours="24">24 Hours</button>
+                    <button class="toggle-btn" data-hours="48">48 Hours</button>
+                </div>
+                <div class="forecast-grid" id="forecastGrid">
+                    <!-- Forecast items will be inserted here -->
+                </div>
+            </div>
+        </div>
+        
+        </div> <!-- End of resultsContainer -->
+
+        <!-- Pollutants Module -->
+        <div id="pollutantsModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>🧪 Pollutant Breakdown Analysis</h2>
+                <p class="module-desc">Detailed analysis of individual air pollutants and their health impacts</p>
+                
+                <div class="pollutant-selector">
+                    <select id="pollutantCitySelect" class="city-dropdown">
+                        <option value="">Select a city for analysis...</option>
+                    </select>
+                    <button id="analyzePollutantsBtn" class="action-btn primary-btn" disabled>Analyze Pollutants</button>
+                </div>
+                
+                <div id="pollutantResults" style="display: none;">
+                    <div class="pollutant-grid" id="pollutantGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- City Comparison Module -->
+        <div id="compareModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>📊 Multi-City AQI Comparison</h2>
+                <p class="module-desc">Compare air quality across different cities simultaneously</p>
+                
+                <div class="comparison-selector">
+                    <div class="city-checkboxes" id="cityCheckboxes"></div>
+                    <button id="compareBtn" class="action-btn primary-btn">Compare Selected Cities</button>
+                </div>
+                
+                <div id="comparisonResults" style="display: none;">
+                    <div class="comparison-summary" id="comparisonSummary"></div>
+                    <div class="comparison-chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Planner Module -->
+        <div id="activitiesModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>🏃 Outdoor Activity Planner</h2>
+                <p class="module-desc">Find the best times for outdoor activities based on AQI forecasts</p>
+                
+                <div class="activity-selector">
+                    <select id="activityCitySelect" class="city-dropdown">
+                        <option value="">Select a city...</option>
+                    </select>
+                    <select id="activityType" class="city-dropdown">
+                        <option value="general">General Activities</option>
+                        <option value="exercise">Heavy Exercise</option>
+                        <option value="children">Children's Activities</option>
+                        <option value="elderly">Elderly Activities</option>
+                        <option value="sensitive">Sensitive Groups</option>
+                    </select>
+                    <button id="planActivityBtn" class="action-btn primary-btn" disabled>Plan Activities</button>
+                </div>
+                
+                <div id="activityResults" style="display: none;">
+                    <div class="activity-recommendation" id="activityRecommendation"></div>
+                    <div class="safe-slots-grid" id="safeSlotsGrid"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Air Purifier Module -->
+        <div id="purifierModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>💨 Air Purifier Recommendations</h2>
+                <p class="module-desc">Get personalized air purifier settings and usage guidelines</p>
+                
+                <div class="purifier-selector">
+                    <select id="purifierCitySelect" class="city-dropdown">
+                        <option value="">Select a city...</option>
+                    </select>
+                    <button id="getPurifierAdviceBtn" class="action-btn primary-btn" disabled>Get Recommendations</button>
+                </div>
+                
+                <div id="purifierResults" style="display: none;">
+                    <div class="purifier-advice" id="purifierAdvice"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trends Module -->
+        <div id="trendsModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>📈 AQI Trends & Analytics</h2>
+                <p class="module-desc">Analyze historical patterns and identify best/worst times of day</p>
+                
+                <div class="trends-selector">
+                    <select id="trendsCitySelect" class="city-dropdown">
+                        <option value="">Select a city...</option>
+                    </select>
+                    <select id="trendsTimePeriod" class="city-dropdown">
+                        <option value="168">Last 7 Days</option>
+                        <option value="336">Last 14 Days</option>
+                        <option value="720">Last 30 Days</option>
+                    </select>
+                    <button id="analyzeTrendsBtn" class="action-btn primary-btn" disabled>Analyze Trends</button>
+                </div>
+                
+                <div id="trendsResults" style="display: none;">
+                    <div class="trends-summary" id="trendsSummary"></div>
+                    <div class="hourly-pattern" id="hourlyPattern"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AQI Legend -->
+        <div class="legend-section">
+            <div class="card">
+                <h2>AQI Categories</h2>
+                <div class="legend-grid">
+                    <div class="legend-item" style="--legend-color: #00e400;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Good (0-50)</strong>
+                            <span>Air quality is satisfactory</span>
+                        </div>
+                    </div>
+                    <div class="legend-item" style="--legend-color: #ffff00;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Moderate (51-100)</strong>
+                            <span>Air quality is acceptable</span>
+                        </div>
+                    </div>
+                    <div class="legend-item" style="--legend-color: #ff7e00;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Unhealthy for Sensitive Groups (101-150)</strong>
+                            <span>Sensitive groups may experience health effects</span>
+                        </div>
+                    </div>
+                    <div class="legend-item" style="--legend-color: #ff0000;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Unhealthy (151-200)</strong>
+                            <span>Everyone may experience health effects</span>
+                        </div>
+                    </div>
+                    <div class="legend-item" style="--legend-color: #8f3f97;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Very Unhealthy (201-300)</strong>
+                            <span>Health alert: serious health effects possible</span>
+                        </div>
+                    </div>
+                    <div class="legend-item" style="--legend-color: #7e0023;">
+                        <div class="legend-color"></div>
+                        <div class="legend-info">
+                            <strong>Hazardous (301+)</strong>
+                            <span>Health warnings of emergency conditions</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>AQI predictions are generated using machine learning models. Data is for demonstration purposes.</p>
+            <p>Made by Kumar Sameer & Kavya R</p>
+            <p>© 2025 Data-driven Air Quality Forecasting | Advanced ML-Powered Predictions</p>
+        </footer>
+    </div>
+
+    <script src="/static/script.js"></script>
+    <script src="/static/modules.js"></script>
+</body>
+</html>

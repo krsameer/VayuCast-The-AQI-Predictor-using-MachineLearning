@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+server.log
+nohup.out
+*.log
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Documentation (optional, include if you want smaller image)
+*.md
+TECHNICAL_DOCUMENTATION.txt
+WORKFLOW_GUIDE.txt
+AZURE_ML_TRAINING_SUMMARY.md
+
+# Temporary files
+*.tmp
+*.bak

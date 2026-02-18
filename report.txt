@@ -1,0 +1,397 @@
+================================================================================
+AQI PREDICTOR PROJECT REPORT
+================================================================================
+Project: Air Quality Index Prediction System for Indian Cities
+Version: 2.0 (ML-Powered)
+Date: January 1, 2026
+================================================================================
+
+1. PROJECT OVERVIEW
+================================================================================
+48-hour Air Quality Index forecasting system for 14 major Indian cities using 
+machine learning. Provides real-time AQI predictions, historical data 
+visualization, and personalized health recommendations through an interactive 
+web interface.
+
+Cities Covered: Delhi, Ghaziabad, Noida, Faridabad, Kanpur, Lucknow, Patna, 
+Kolkata, Ahmedabad, Mumbai, Pune, Hyderabad, Chennai, Bangalore
+
+================================================================================
+2. TECHNOLOGY STACK
+================================================================================
+
+BACKEND:
+- Python 3.12.3: Core programming language
+- FastAPI: REST API framework with async support
+- Uvicorn: ASGI web server for high-performance async requests
+
+MACHINE LEARNING:
+- scikit-learn 1.3+: ML algorithms (Gradient Boosting, Random Forest)
+- joblib 1.3+: Model serialization and persistence
+- Pandas 2.1+: Time series data manipulation
+- NumPy 1.26+: Numerical computing and statistical operations
+
+FRONTEND:
+- HTML5, CSS3: Responsive UI with modern design
+- JavaScript ES6+: Async/await, Fetch API, DOM manipulation
+- Chart.js 4.x: Interactive data visualization (line/bar charts)
+
+DEVELOPMENT & DEPLOYMENT:
+- Python venv: Virtual environment for dependency isolation
+- Docker: Containerization for consistent deployment
+- Git: Version control
+
+================================================================================
+3. MACHINE LEARNING MODEL
+================================================================================
+
+PRIMARY MODEL: Gradient Boosting Regressor
+Algorithm: Ensemble method with sequential decision trees
+Configuration:
+  - n_estimators: 150 trees
+  - learning_rate: 0.1
+  - max_depth: 7
+  - min_samples_split: 10
+  - min_samples_leaf: 4
+
+PERFORMANCE METRICS (Test Set):
+  - Mean Absolute Error (MAE): 3.59 AQI points
+  - Root Mean Squared Error (RMSE): 4.51
+  - R² Score: 0.9947 (99.47% accuracy)
+  - Mean Absolute Percentage Error (MAPE): 3.96%
+
+ALTERNATIVE MODEL: Random Forest Regressor
+  - MAE: 3.60 | R²: 0.9947
+  - Status: Available as backup model
+
+All cities achieve >97% prediction accuracy with consistent performance.
+
+================================================================================
+4. TRAINING DATA
+================================================================================
+
+Dataset: 245,616 hourly AQI records
+Period: January 2023 - December 2024 (2 years)
+Cities: 14 major Indian cities
+Format: CSV, 60.9 MB, 19 columns
+Split: 80% training (196,224), 20% testing (49,056)
+
+Features (19 columns):
+  - timestamp, city, aqi (target)
+  - Pollutants: pm25, pm10, no2, so2, co, o3
+  - Weather: temperature, humidity, wind_speed, pressure, rainfall
+  - Temporal: hour, day_of_week, month, is_weekend, is_rush_hour
+
+Data Characteristics:
+  ✓ Seasonal variations (winter spikes, monsoon improvements)
+  ✓ Daily cycles (rush hour peaks, early morning lows)
+  ✓ Weekend effects (reduced traffic pollution)
+  ✓ Weather correlations (wind dispersion, rain washout)
+  ✓ City-specific base pollution levels
+
+================================================================================
+5. FEATURE ENGINEERING
+================================================================================
+
+Total Features: 28 (engineered from 19 raw features)
+
+LAG FEATURES (10):
+  - AQI at t-1h, t-3h, t-6h, t-12h, t-24h
+  - PM2.5 at t-1h, t-3h, t-6h, t-12h, t-24h
+  Purpose: Capture recent pollution history and trends
+
+ROLLING STATISTICS (3):
+  - 6-hour rolling mean AQI (short-term trends)
+  - 6-hour rolling std AQI (volatility measurement)
+  - 24-hour rolling mean AQI (daily patterns)
+  Purpose: Smooth noise and capture temporal patterns
+
+WEATHER FEATURES (5):
+  - Temperature, humidity, wind_speed, pressure, rainfall
+  Purpose: Environmental impact on air quality
+
+POLLUTANT CONCENTRATIONS (5):
+  - PM10, NO2, SO2, CO, O3
+  Purpose: Multi-pollutant AQI prediction
+
+TEMPORAL FEATURES (5):
+  - Hour (0-23), day_of_week (0-6), month (1-12)
+  - is_weekend, is_rush_hour (binary flags)
+  Purpose: Capture time-based patterns
+
+================================================================================
+6. ALGORITHMS & FORMULAS
+================================================================================
+
+GRADIENT BOOSTING:
+  F(x) = F₀(x) + η·Σᵢ₌₁ᵐ hᵢ(x)
+  Where: F₀=initial prediction, η=learning rate, hᵢ=tree predictions, m=150
+
+LAG FEATURES:
+  AQI_lag_h(t) = AQI(t - h)
+  Where: h ∈ {1, 3, 6, 12, 24} hours
+
+ROLLING MEAN:
+  MA_w(t) = (1/w)·Σᵢ₌₀ʷ⁻¹ AQI(t - i)
+  Where: w=window size {6, 24 hours}
+
+ROLLING STD:
+  σ_w(t) = √[(1/w)·Σᵢ₌₀ʷ⁻¹ (AQI(t-i) - MA_w(t))²]
+
+STANDARD SCALING:
+  x_scaled = (x - μ) / σ
+  Applied to all 28 features (mean=0, std=1)
+
+MODEL METRICS:
+  MAE = (1/n)·Σᵢ₌₁ⁿ |yᵢ - ŷᵢ|
+  RMSE = √[(1/n)·Σᵢ₌₁ⁿ (yᵢ - ŷᵢ)²]
+  R² = 1 - (SS_res / SS_tot)
+
+================================================================================
+7. TRAINING WORKFLOW
+================================================================================
+
+STEP 1: DATA GENERATION
+  - Generate synthetic realistic data (data_generator.py)
+  - Simulate 2 years of hourly AQI measurements
+  - Output: aqi_training_data_enhanced.csv (245,616 records)
+
+STEP 2: FEATURE ENGINEERING
+  - Create lag features (1h, 3h, 6h, 12h, 24h)
+  - Calculate rolling statistics (mean, std)
+  - Extract temporal features
+  - Result: 28 features from 19 raw columns
+
+STEP 3: DATA PREPROCESSING
+  - Split: 80% train, 20% test
+  - Standard scaling: normalize all features
+  - Handle missing values from lag/rolling operations
+
+STEP 4: MODEL TRAINING
+  - Train Gradient Boosting Regressor (150 trees)
+  - Train Random Forest Regressor (100 trees)
+  - Hyperparameters optimized for AQI prediction
+  - Training time: ~5-10 minutes locally
+
+STEP 5: MODEL EVALUATION
+  - Calculate MAE, RMSE, R², MAPE on test set
+  - Per-city performance analysis
+  - Select best model (Gradient Boosting: MAE=3.59)
+
+STEP 6: MODEL PERSISTENCE
+  - Save model: gradient_boosting_model.pkl (2.1 MB)
+  - Save scaler: scaler.pkl (1.9 KB)
+  - Save metadata: feature_columns.json, model_metadata.json
+
+STEP 7: AZURE ML REGISTRATION
+  - Register model in Azure ML Model Registry
+  - Workspace: vayucastws (Central India)
+  - Model version: 1 (gradient_boosting)
+  - Cost: $0.00 (FREE tier, local training)
+
+================================================================================
+8. SYSTEM ARCHITECTURE
+================================================================================
+
+CLIENT LAYER:
+  Browser → HTML/CSS/JS → Chart.js visualization
+
+API LAYER:
+  FastAPI REST endpoints:
+    - GET /api/cities: List 14 Indian cities
+    - GET /api/historical/{city}?hours=48: Historical AQI data
+    - GET /api/predict/{city}: 48-hour AQI forecast
+    - GET /api/health: System health check
+
+BUSINESS LOGIC:
+  AQIPredictor class (aqi_predictor.py):
+    - load_model(): Load ML model and scaler
+    - predict(): Generate predictions using trained model
+    - categorize_aqi(): Classify AQI (Good/Moderate/Poor/etc.)
+    - generate_health_suggestions(): Personalized health advice
+
+DATA PROCESSING:
+  - Pandas DataFrames for time series operations
+  - NumPy for numerical computations
+  - Feature engineering pipeline
+  - Standard scaling transformation
+
+MODEL LAYER:
+  - gradient_boosting_model.pkl: Trained ML model
+  - scaler.pkl: StandardScaler for normalization
+  - Feature columns: 28 engineered features
+
+================================================================================
+9. PREDICTION WORKFLOW
+================================================================================
+
+USER REQUEST → API Call (GET /api/predict/Delhi)
+  ↓
+LOAD MODEL & SCALER from models/ directory
+  ↓
+GENERATE RECENT CONTEXT (last 24-48 hours)
+  ↓
+ENGINEER FEATURES for prediction horizon
+  - Calculate lag features from recent data
+  - Compute rolling statistics
+  - Extract temporal features (hour, day, month)
+  ↓
+APPLY STANDARD SCALING to features
+  ↓
+PREDICT USING GRADIENT BOOSTING MODEL
+  - Input: 28 features × 48 time steps
+  - Output: AQI predictions for next 48 hours
+  ↓
+CALCULATE CONFIDENCE INTERVALS
+  - Upper bound: prediction + 1.96*σ
+  - Lower bound: prediction - 1.96*σ
+  ↓
+CATEGORIZE AQI LEVELS
+  - Good (0-50), Moderate (51-100), Unhealthy (101-150)
+  - Very Unhealthy (151-200), Hazardous (201-300), Severe (301+)
+  ↓
+GENERATE HEALTH SUGGESTIONS
+  - Activity recommendations
+  - Mask usage advice
+  - Vulnerable group warnings
+  ↓
+RETURN JSON RESPONSE
+  - predictions[], timestamps[], confidence_intervals[]
+  - current_aqi, category, health_suggestions[]
+  ↓
+FRONTEND VISUALIZATION
+  - Chart.js renders line chart (historical + predictions)
+  - Display health recommendations
+  - Show AQI grid with hourly breakdown
+
+================================================================================
+10. KEY FEATURES
+================================================================================
+
+✓ 48-HOUR FORECAST: Accurate AQI predictions using ML
+✓ HISTORICAL DATA: View past 12/24/48/168 hours of AQI
+✓ HEALTH RECOMMENDATIONS: Personalized advice based on AQI levels
+✓ INTERACTIVE CHARTS: Chart.js visualization with confidence bands
+✓ CITY SELECTION: 14 major Indian cities supported
+✓ RESPONSIVE DESIGN: Works on desktop, tablet, mobile
+✓ REST API: Clean JSON endpoints for integration
+✓ HIGH ACCURACY: 99.47% R² score, 3.59 MAE
+
+================================================================================
+11. DEPLOYMENT OPTIONS
+================================================================================
+
+LOCAL DEPLOYMENT:
+  python app.py → http://localhost:8000
+  or: uvicorn app:app --host 0.0.0.0 --port 8000
+
+DOCKER DEPLOYMENT:
+  docker build -t aqi-predictor:1.0 .
+  docker run -p 8000:8000 aqi-predictor:1.0
+
+AZURE CONTAINER INSTANCES (Serverless):
+  - Push image to Azure Container Registry
+  - Deploy as Azure Container Instance
+  - Auto-scaling, pay-per-use
+  - Cost: ~$0.01-0.05/hour
+
+AZURE VIRTUAL MACHINE:
+  - Ubuntu 22.04 VM with Docker
+  - Standard_B2s (2 vCPU, 4GB RAM)
+  - Cost: ~$30-40/month
+  - Public IP with port 8000 open
+
+DOCKER COMPOSE:
+  docker-compose up -d
+  - Automated container orchestration
+  - Volume mounting for data persistence
+
+================================================================================
+12. PROJECT FILES & STRUCTURE
+================================================================================
+
+MAIN APPLICATION:
+  - app.py: FastAPI application (REST API server)
+  - aqi_predictor.py: ML prediction engine
+  - modules.py: Utility functions
+
+TRAINING SCRIPTS:
+  - train_model.py: Local model training
+  - train_with_azure_ml.py: Azure ML integration
+  - data_generator.py: Synthetic data generation
+
+FRONTEND:
+  - static/index.html: Web interface
+  - static/style.css: Responsive styling
+  - static/script.js: API interaction & Chart.js
+  - static/modules.js: Shared utilities
+
+MODELS & DATA:
+  - models/gradient_boosting_model.pkl: Trained model (2.1 MB)
+  - models/scaler.pkl: StandardScaler (1.9 KB)
+  - models/feature_columns.json: Feature definitions
+  - models/model_metadata.json: Performance metrics
+  - data/aqi_training_data_enhanced.csv: Training dataset (60.9 MB)
+
+DEPLOYMENT:
+  - Dockerfile: Container image definition
+  - docker-compose.yml: Multi-container orchestration
+  - deploy_to_azure.sh: Automated Azure deployment
+  - requirements.txt: Python dependencies
+
+DOCUMENTATION:
+  - README.md: Project overview & setup
+  - ML_DOCUMENTATION.txt: ML architecture details
+  - FORMULAS_AND_ALGORITHMS.txt: Mathematical formulas
+  - TECHNICAL_DOCUMENTATION.txt: System architecture
+  - TOOLS_AND_MODELS.txt: Technology inventory
+  - WORKFLOW_GUIDE.txt: Data flow diagrams
+  - AZURE_ML_TRAINING_SUMMARY.md: Cloud training results
+  - DEPLOYMENT_GUIDE.md: Azure deployment steps
+
+CONFIGURATION:
+  - config.json: Application settings
+  - azure_config.json: Azure credentials
+  - azureml/: Azure ML YAML configurations
+
+================================================================================
+13. PERFORMANCE SUMMARY
+================================================================================
+
+MODEL ACCURACY:
+  ✓ Overall MAE: 3.59 AQI points (predictions off by ~3.6 on average)
+  ✓ R² Score: 0.9947 (99.47% variance explained)
+  ✓ RMSE: 4.51 (low error variance)
+  ✓ MAPE: 3.96% (relative error < 4%)
+
+CITY-WISE PERFORMANCE (All cities >97% accurate):
+  Bangalore:  MAE 3.47, R² 0.9743
+  Hyderabad:  MAE 3.44, R² 0.9838
+  Chennai:    MAE 3.49, R² 0.9797
+  Delhi:      MAE 3.68, R² 0.9954
+  Mumbai:     MAE 3.59, R² 0.9854
+
+API RESPONSE TIME:
+  - Historical data: <100ms
+  - 48-hour prediction: <200ms
+  - City list: <10ms
+
+WEB PERFORMANCE:
+  - Page load: <1 second
+  - Chart rendering: <500ms
+  - Responsive on all devices
+
+================================================================================
+14. FUTURE ENHANCEMENTS
+================================================================================
+
+✓ Real-time AQI data integration (OpenWeatherMap API)
+✓ Deep learning models (LSTM, Transformer-based forecasting)
+✓ Extended forecast horizon (72-96 hours)
+✓ Additional cities (50+ Indian cities)
+✓ Mobile application (React Native/Flutter)
+✓ SMS/Email alerts for hazardous AQI levels
+✓ Historical trend analysis and reports
+✓ Multi-pollutant detailed breakdown
+✓ Satellite imagery integration
+✓ Weather forecast integration
