@@ -855,3 +855,395 @@ body {
 .loading {
     animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+/* ============================================================
+   AI Advisor Module Styles
+   ============================================================ */
+
+.advisor-selector {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+}
+
+/* Summary Banner */
+.advisor-banner {
+    background: linear-gradient(135deg, #1e1e2e 0%, #2a2a40 100%);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.advisor-banner-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+}
+
+.advisor-aqi-badge {
+    font-size: 1.4rem;
+    font-weight: 800;
+    padding: 6px 16px;
+    border-radius: 8px;
+}
+
+.advisor-severity {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.advisor-arrow {
+    font-size: 1.4rem;
+    color: #888;
+}
+
+.advisor-target {
+    font-size: 1rem;
+    color: #ccc;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.advisor-tag {
+    background: #00e400;
+    color: #000;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 12px;
+}
+
+.advisor-summary-text {
+    color: #bbb;
+    font-size: 0.93rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.advisor-clean-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #0d2b1a;
+    border: 2px solid #00e400;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 20px;
+}
+
+.advisor-clean-icon {
+    font-size: 2.5rem;
+}
+
+.advisor-clean-banner h3 {
+    margin: 0 0 4px;
+    color: #00e400;
+}
+
+/* Key Stats Row */
+.advisor-stats-grid {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.advisor-stat-card {
+    background: #1e1e2e;
+    border-radius: 10px;
+    padding: 14px 18px;
+    text-align: center;
+    flex: 1;
+    min-width: 110px;
+}
+
+.advisor-stat-icon {
+    font-size: 1.5rem;
+}
+
+.advisor-stat-value {
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #fff;
+    margin: 4px 0 2px;
+}
+
+.advisor-stat-label {
+    font-size: 0.75rem;
+    color: #888;
+}
+
+/* Progress Bar */
+.advisor-progress-card {
+    background: #1e1e2e;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 24px;
+}
+
+.advisor-progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+    color: #ccc;
+}
+
+.advisor-progress-numbers {
+    font-size: 0.95rem;
+}
+
+.advisor-progress-bar-bg {
+    height: 14px;
+    background: #333;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.advisor-progress-bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    transition: width 1s ease;
+}
+
+.advisor-progress-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+/* Action Cards */
+.advisor-section-title {
+    margin: 0 0 16px;
+    font-size: 1.1rem;
+    color: #e2e8f0;
+}
+
+.advisor-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.advisor-action-card {
+    background: #1e1e2e;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.advisor-action-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 20px;
+    background: #252538;
+}
+
+.advisor-action-icon {
+    font-size: 2rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.advisor-action-title-block h4 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    color: #fff;
+}
+
+.advisor-action-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.advisor-priority-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.advisor-timeframe {
+    font-size: 0.8rem;
+    color: #aaa;
+}
+
+.advisor-gain {
+    font-size: 0.82rem;
+    color: #10b981;
+    font-weight: 600;
+}
+
+.advisor-action-body {
+    padding: 16px 20px;
+}
+
+/* Detail Key-Value rows */
+.advisor-details {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    background: #161625;
+    border-radius: 8px;
+}
+
+.advisor-detail-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.advisor-detail-key {
+    font-size: 0.72rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.advisor-detail-val {
+    font-size: 0.92rem;
+    color: #e2e8f0;
+    font-weight: 600;
+}
+
+/* Steps list */
+.advisor-steps {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.advisor-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.88rem;
+    color: #ccc;
+    line-height: 1.5;
+}
+
+.advisor-step-num {
+    background: #3b82f6;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.advisor-science-note {
+    background: #0d1f35;
+    border-left: 3px solid #3b82f6;
+    border-radius: 0 6px 6px 0;
+    padding: 8px 12px;
+    font-size: 0.8rem;
+    color: #93c5fd;
+    font-style: italic;
+}
+
+/* Timeline */
+.advisor-timeline-card {
+    background: #1e1e2e;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-top: 8px;
+}
+
+.advisor-timeline-card h3 {
+    margin: 0 0 6px;
+}
+
+.advisor-timeline-label {
+    color: #f97316;
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 20px;
+}
+
+.advisor-timeline-phases {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    position: relative;
+}
+
+.advisor-timeline-phases::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: 20px;
+    bottom: 20px;
+    width: 2px;
+    background: #333;
+}
+
+.advisor-phase {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 12px 0;
+    position: relative;
+}
+
+.advisor-phase-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 2px;
+    border: 3px solid;
+    background: #1e1e2e;
+    position: relative;
+    z-index: 1;
+}
+
+.advisor-phase.immediate .advisor-phase-dot { border-color: #ef4444; }
+.advisor-phase.short .advisor-phase-dot     { border-color: #f97316; }
+.advisor-phase.long .advisor-phase-dot      { border-color: #10b981; }
+
+.advisor-phase strong {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.92rem;
+}
+
+.advisor-phase p {
+    margin: 0;
+    font-size: 0.83rem;
+    color: #888;
+}
+
+@media (max-width: 600px) {
+    .advisor-details {
+        grid-template-columns: 1fr;
+    }
+    .advisor-stats-grid {
+        gap: 8px;
+    }
+}

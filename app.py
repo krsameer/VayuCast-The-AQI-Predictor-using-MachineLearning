@@ -9,6 +9,7 @@ from datetime import datetime
 import json
 from aqi_predictor import AQIPredictor
 from modules import PollutantAnalyzer, CityComparison, ActivityPlanner, AirPurifierAdvisor, TrendsAnalyzer
+from ai_advisor import AQIAdvisor
 
 app = FastAPI(
     title="AQI Prediction API",
@@ -29,6 +30,7 @@ app.add_middleware(
 predictor = AQIPredictor()
 pollutant_analyzer = PollutantAnalyzer()
 trends_analyzer = TrendsAnalyzer()
+ai_advisor = AQIAdvisor()
 
 # Mount static files
 app.mount("/static", StaticFiles(directory="static"), name="static")
@@ -327,6 +329,23 @@ async def get_trends(city: str, hours: int = 168):
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Trend analysis failed: {str(e)}")
+
+
+@app.get("/api/ai-advisor/{city}")
+async def get_ai_advice(city: str):
+    """
+    Get AI-generated, science-backed AQI reduction plan for a city.
+
+    Returns quantified actions: trees to plant, vehicles to restrict,
+    industrial emission cuts, dust suppression, green cover targets.
+    """
+    try:
+        result = predictor.get_full_prediction(city=city)
+        current_aqi = result["current_aqi"]
+        advice = ai_advisor.get_advice(city=city, current_aqi=current_aqi)
+        return advice
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"AI Advisor failed: {str(e)}")
 
 
 if __name__ == "__main__":

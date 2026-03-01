@@ -11,7 +11,8 @@ function setupModuleNavigation() {
         'compare': document.getElementById('compareModule'),
         'activities': document.getElementById('activitiesModule'),
         'purifier': document.getElementById('purifierModule'),
-        'trends': document.getElementById('trendsModule')
+        'trends': document.getElementById('trendsModule'),
+        'advisor': document.getElementById('advisorModule')
     };
     
     navTabs.forEach(tab => {
@@ -426,9 +427,10 @@ function initializeModules() {
     const activityCitySelect = document.getElementById('activityCitySelect');
     const purifierCitySelect = document.getElementById('purifierCitySelect');
     const trendsCitySelect = document.getElementById('trendsCitySelect');
+    const advisorCitySelect = document.getElementById('advisorCitySelect');
     
     // Copy options to other selects
-    [pollutantCitySelect, activityCitySelect, purifierCitySelect, trendsCitySelect].forEach(select => {
+    [pollutantCitySelect, activityCitySelect, purifierCitySelect, trendsCitySelect, advisorCitySelect].forEach(select => {
         select.innerHTML = citySelect.innerHTML;
     });
     
@@ -506,4 +508,216 @@ function initializeModules() {
         const hours = document.getElementById('trendsTimePeriod').value;
         if (city) analyzeTrends(city, hours);
     });
+
+    // AI Advisor module
+    document.getElementById('advisorCitySelect').addEventListener('change', function() {
+        document.getElementById('getAdviceBtn').disabled = !this.value;
+    });
+
+    document.getElementById('getAdviceBtn').addEventListener('click', function() {
+        const city = document.getElementById('advisorCitySelect').value;
+        if (city) loadAIAdvisor(city);
+    });
+}
+
+// ============================================================
+// AI Advisor Module
+// ============================================================
+
+const PRIORITY_COLORS = {
+    'Immediate':    '#ef4444',
+    'High':         '#f97316',
+    'Medium-term':  '#3b82f6',
+    'Long-term':    '#10b981',
+};
+
+const SEVERITY_COLORS = {
+    'Good':                            '#00e400',
+    'Moderate':                        '#e5c000',
+    'Unhealthy for Sensitive Groups':  '#ff7e00',
+    'Unhealthy':                       '#ef4444',
+    'Very Unhealthy':                  '#8f3f97',
+    'Hazardous':                       '#7e0023',
+};
+
+async function loadAIAdvisor(city) {
+    const btn = document.getElementById('getAdviceBtn');
+    const results = document.getElementById('advisorResults');
+
+    btn.textContent = '⏳ Analysing...';
+    btn.disabled = true;
+    results.style.display = 'none';
+
+    try {
+        const res = await fetch(`/api/ai-advisor/${encodeURIComponent(city)}`);
+        if (!res.ok) throw new Error(`Server error ${res.status}`);
+        const data = await res.json();
+        renderAIAdvisor(data);
+        results.style.display = 'block';
+    } catch (err) {
+        console.error('AI Advisor error:', err);
+        alert('Failed to generate AI action plan. Please try again.');
+    } finally {
+        btn.textContent = '🤖 Generate AI Action Plan';
+        btn.disabled = false;
+    }
+}
+
+function renderAIAdvisor(data) {
+    renderAdvisorSummary(data);
+    renderAdvisorStats(data);
+    renderAdvisorProgress(data);
+    renderAdvisorActions(data);
+    renderAdvisorTimeline(data);
+}
+
+function renderAdvisorSummary(data) {
+    const el = document.getElementById('advisorSummary');
+    const color = SEVERITY_COLORS[data.severity] || '#888';
+
+    if (data.status === 'clean') {
+        el.innerHTML = `
+            <div class="advisor-clean-banner">
+                <div class="advisor-clean-icon">✅</div>
+                <div>
+                    <h3>Air Quality is Good!</h3>
+                    <p>${data.message}</p>
+                </div>
+            </div>`;
+        return;
+    }
+
+    el.innerHTML = `
+        <div class="advisor-banner" style="border-left: 6px solid ${color};">
+            <div class="advisor-banner-top">
+                <div class="advisor-aqi-badge" style="background:${color}; color:${color === '#e5c000' ? '#000' : '#fff'};">
+                    AQI ${data.current_aqi}
+                </div>
+                <div class="advisor-severity" style="color:${color};">${data.severity}</div>
+                <div class="advisor-arrow">→</div>
+                <div class="advisor-target">
+                    Target: AQI ${data.target_aqi} <span class="advisor-tag">Good</span>
+                </div>
+            </div>
+            <p class="advisor-summary-text">${data.summary}</p>
+        </div>`;
+}
+
+function renderAdvisorStats(data) {
+    const el = document.getElementById('advisorStats');
+    if (!data.key_stats || !data.key_stats.length) { el.innerHTML = ''; return; }
+
+    el.innerHTML = `
+        <div class="advisor-stats-grid">
+            ${data.key_stats.map(s => `
+                <div class="advisor-stat-card">
+                    <div class="advisor-stat-icon">${s.icon}</div>
+                    <div class="advisor-stat-value">${s.value}</div>
+                    <div class="advisor-stat-label">${s.label}</div>
+                </div>`).join('')}
+        </div>`;
+}
+
+function renderAdvisorProgress(data) {
+    const el = document.getElementById('advisorProgress');
+    if (!data.expected_total_reduction) { el.innerHTML = ''; return; }
+
+    const pct = Math.min(100, Math.round((data.expected_total_reduction / data.excess_aqi) * 100));
+    const projectedColor = data.projected_aqi_after_all_actions <= 50 ? '#00e400' :
+                           data.projected_aqi_after_all_actions <= 100 ? '#e5c000' :
+                           data.projected_aqi_after_all_actions <= 150 ? '#ff7e00' : '#ef4444';
+
+    el.innerHTML = `
+        <div class="advisor-progress-card">
+            <div class="advisor-progress-header">
+                <span>📉 Projected AQI Improvement</span>
+                <span class="advisor-progress-numbers">
+                    ${data.current_aqi} → <strong style="color:${projectedColor}">${data.projected_aqi_after_all_actions}</strong>
+                    &nbsp;(−${data.expected_total_reduction} pts &nbsp;|&nbsp; ${pct}% reduction)
+                </span>
+            </div>
+            <div class="advisor-progress-bar-bg">
+                <div class="advisor-progress-bar-fill" style="width:${pct}%; background: linear-gradient(90deg, #ef4444, #10b981);"></div>
+            </div>
+            <div class="advisor-progress-labels">
+                <span>Current: ${data.current_aqi}</span>
+                <span>Safe limit: ${data.target_aqi}</span>
+            </div>
+        </div>`;
+}
+
+function renderAdvisorActions(data) {
+    const grid = document.getElementById('advisorActionsGrid');
+    if (!data.actions || !data.actions.length) { grid.innerHTML = ''; return; }
+
+    const sorted = [...data.actions].sort((a, b) => a.priority_level - b.priority_level);
+
+    grid.innerHTML = `
+        <h3 class="advisor-section-title">🛠️ Action Plan</h3>
+        <div class="advisor-cards">
+            ${sorted.map(action => {
+                const color = PRIORITY_COLORS[action.priority] || '#888';
+                const detailRows = Object.entries(action.details || {}).map(([k, v]) =>
+                    `<div class="advisor-detail-row"><span class="advisor-detail-key">${k}</span><span class="advisor-detail-val">${v}</span></div>`
+                ).join('');
+                const steps = (action.steps || []).map((s, i) =>
+                    `<li class="advisor-step"><span class="advisor-step-num">${i + 1}</span>${s}</li>`
+                ).join('');
+
+                return `
+                <div class="advisor-action-card">
+                    <div class="advisor-action-header" style="border-left: 5px solid ${color};">
+                        <span class="advisor-action-icon">${action.icon}</span>
+                        <div class="advisor-action-title-block">
+                            <h4>${action.action}</h4>
+                            <span class="advisor-action-meta">
+                                <span class="advisor-priority-badge" style="background:${color};">${action.priority}</span>
+                                <span class="advisor-timeframe">⏱ ${action.timeframe}</span>
+                                <span class="advisor-gain">📉 −${action.aqi_reduction} AQI pts</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="advisor-action-body">
+                        <div class="advisor-details">${detailRows}</div>
+                        <ul class="advisor-steps">${steps}</ul>
+                        ${action.science_note ?
+                            `<div class="advisor-science-note">📚 ${action.science_note}</div>` : ''}
+                    </div>
+                </div>`;
+            }).join('')}
+        </div>`;
+}
+
+function renderAdvisorTimeline(data) {
+    const el = document.getElementById('advisorTimeline');
+    if (!data.timeline_label) { el.innerHTML = ''; return; }
+
+    el.innerHTML = `
+        <div class="advisor-timeline-card">
+            <h3>⏳ Estimated Recovery Timeline</h3>
+            <p class="advisor-timeline-label">${data.timeline_label}</p>
+            <div class="advisor-timeline-phases">
+                <div class="advisor-phase immediate">
+                    <div class="advisor-phase-dot"></div>
+                    <div>
+                        <strong>Immediate (Days)</strong>
+                        <p>Vehicle restriction, dust suppression, construction management</p>
+                    </div>
+                </div>
+                <div class="advisor-phase short">
+                    <div class="advisor-phase-dot"></div>
+                    <div>
+                        <strong>Short-term (Months)</strong>
+                        <p>Industrial emission cuts, EV transition incentives, PUC enforcement</p>
+                    </div>
+                </div>
+                <div class="advisor-phase long">
+                    <div class="advisor-phase-dot"></div>
+                    <div>
+                        <strong>Long-term (Years)</strong>
+                        <p>Urban tree plantation, green cover expansion, infrastructure reform</p>
+                    </div>
+                </div>
+            </div>
+        </div>`;
 }

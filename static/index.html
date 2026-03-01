@@ -24,6 +24,7 @@
                 <button class="nav-tab" data-module="activities">🏃 Activity Planner</button>
                 <button class="nav-tab" data-module="purifier">💨 Air Purifier Guide</button>
                 <button class="nav-tab" data-module="trends">📈 Trends & Analytics</button>
+                <button class="nav-tab" data-module="advisor">🤖 AI Advisor</button>
             </nav>
             
             <div class="creators-credit">
@@ -213,6 +214,29 @@
                 <div id="trendsResults" style="display: none;">
                     <div class="trends-summary" id="trendsSummary"></div>
                     <div class="hourly-pattern" id="hourlyPattern"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Advisor Module -->
+        <div id="advisorModule" class="module-section" style="display: none;">
+            <div class="card">
+                <h2>🤖 VayuCast AI Advisor</h2>
+                <p class="module-desc">Science-backed, quantified action plan to reduce AQI — from trees to plant to vehicles to restrict</p>
+
+                <div class="advisor-selector">
+                    <select id="advisorCitySelect" class="city-dropdown">
+                        <option value="">Select a city for AI analysis...</option>
+                    </select>
+                    <button id="getAdviceBtn" class="action-btn primary-btn" disabled>🤖 Generate AI Action Plan</button>
+                </div>
+
+                <div id="advisorResults" style="display: none;">
+                    <div class="advisor-summary" id="advisorSummary"></div>
+                    <div class="advisor-stats" id="advisorStats"></div>
+                    <div class="advisor-progress-section" id="advisorProgress"></div>
+                    <div class="advisor-actions-grid" id="advisorActionsGrid"></div>
+                    <div class="advisor-timeline" id="advisorTimeline"></div>
                 </div>
             </div>
         </div>
